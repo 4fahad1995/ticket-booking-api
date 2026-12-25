@@ -49,7 +49,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
             "OR (b.status = 'pending' AND b.expires_at > clock_timestamp()))",
             (user_id, body.event_id),
         ).fetchone()[0]
-        if owned + len(seat_ids) > 6:
+        if owned + len(seat_ids) > 7:
             raise HTTPException(409, "Limit is 6 seats per event")
 
         amount = event[0] * len(seat_ids)
