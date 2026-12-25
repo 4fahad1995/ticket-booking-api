@@ -23,8 +23,6 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
         if not event:
             raise HTTPException(404, "Event not found or already started")
 
-        # one hold at a time per user and event, so the seat limit holds
-        conn.execute("SELECT pg_advisory_xact_lock(%s, %s)", (user_id, body.event_id))
 
         locked = conn.execute(
             "SELECT id FROM seats WHERE event_id = %s AND id = ANY(%s) "
