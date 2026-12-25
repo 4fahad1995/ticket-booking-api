@@ -28,7 +28,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
 
         locked = conn.execute(
             "SELECT id FROM seats WHERE event_id = %s AND id = ANY(%s) "
-            "ORDER BY id FOR UPDATE",
+            "ORDER BY id",
             (body.event_id, seat_ids),
         ).fetchall()
         if len(locked) != len(seat_ids):
