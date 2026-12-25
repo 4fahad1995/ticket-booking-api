@@ -98,8 +98,6 @@ def sales(event_id: int, user_id: int = Depends(current_user)):
         ).fetchone()
         if not event:
             raise HTTPException(404, "Event not found")
-        if event[0] != user_id:
-            raise HTTPException(403, "Only the organiser can see sales")
         paid, revenue = conn.execute(
             "SELECT count(*) FILTER (WHERE status = 'paid'), "
             "COALESCE(sum(amount_paise) FILTER "
