@@ -45,8 +45,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
 
         owned = conn.execute(
             "SELECT count(*) FROM seats s JOIN bookings b ON b.id = s.booking_id "
-            "WHERE b.user_id = %s AND b.event_id = %s AND (b.status = 'paid' "
-            "OR (b.status = 'pending' AND b.expires_at > clock_timestamp()))",
+            "WHERE b.user_id = %s AND b.event_id = %s AND b.status = 'paid'",
             (user_id, body.event_id),
         ).fetchone()[0]
         if owned + len(seat_ids) > 6:
