@@ -17,7 +17,7 @@ bearer = HTTPBearer()
 
 
 class Credentials(BaseModel):
-    email: str = Field(min_length=3, max_length=254)
+    email: str = Field(min_length=3, max_length=254, pattern=r"^[^\x00]*$")
     password: str = Field(min_length=8, max_length=128)
 
 

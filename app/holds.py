@@ -17,7 +17,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
     seat_ids = sorted(set(body.seat_ids))
     with get_connection() as conn:
         event = conn.execute(
-            "SELECT price_paise FROM events WHERE id = %s AND starts_at > now()",
+            "SELECT price_paise FROM events WHERE id = %s AND starts_at > clock_timestamp()",
             (body.event_id,),
         ).fetchone()
         if not event:
@@ -37,7 +37,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
         taken = conn.execute(
             "SELECT 1 FROM seats s JOIN bookings b ON b.id = s.booking_id "
             "WHERE s.id = ANY(%s) AND (b.status = 'paid' "
-            "OR (b.status = 'pending' AND b.expires_at > now()))",
+            "OR (b.status = 'pending' AND b.expires_at > clock_timestamp()))",
             (seat_ids,),
         ).fetchone()
         if taken:
@@ -46,7 +46,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
         owned = conn.execute(
             "SELECT count(*) FROM seats s JOIN bookings b ON b.id = s.booking_id "
             "WHERE b.user_id = %s AND b.event_id = %s AND (b.status = 'paid' "
-            "OR (b.status = 'pending' AND b.expires_at > now()))",
+            "OR (b.status = 'pending' AND b.expires_at > clock_timestamp()))",
             (user_id, body.event_id),
         ).fetchone()[0]
         if owned + len(seat_ids) > 6:
@@ -55,7 +55,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
         amount = event[0] * len(seat_ids)
         booking_id = conn.execute(
             "INSERT INTO bookings (user_id, event_id, status, amount_paise, expires_at) "
-            "VALUES (%s, %s, 'pending', %s, now() + interval '5 minutes') RETURNING id",
+            "VALUES (%s, %s, 'pending', %s, clock_timestamp() + interval '5 minutes') RETURNING id",
             (user_id, body.event_id, amount),
         ).fetchone()[0]
         conn.execute(

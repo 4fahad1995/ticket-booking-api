@@ -22,3 +22,7 @@
 - A paid booking gets a full refund if cancelled at least 24 hours before the event.
 - After that it can still be cancelled, with no refund.
 - A booking can be refunded only once.
+
+## Also
+- An event that has started cannot be edited.
+- An event can start at most 10 years from now.
