@@ -12,6 +12,16 @@ class NewHold(BaseModel):
     seat_ids: list[int] = Field(min_length=1, max_length=6)
 
 
+def seats_taken(conn, seat_ids):
+    taken = conn.execute(
+        "SELECT 1 FROM seats s JOIN bookings b ON b.id = s.booking_id "
+        "WHERE s.id = ANY(%s) AND (b.status = 'paid' "
+        "OR (b.status = 'pending' AND b.expires_at > clock_timestamp()))",
+        (seat_ids,),
+    ).fetchone()
+    return taken is not None
+
+
 @router.post("/holds", status_code=201)
 def create_hold(body: NewHold, user_id: int = Depends(current_user)):
     seat_ids = sorted(set(body.seat_ids))
@@ -34,13 +44,7 @@ def create_hold(body: NewHold, user_id: int = Depends(current_user)):
         if len(locked) != len(seat_ids):
             raise HTTPException(404, "Seat not found for this event")
 
-        taken = conn.execute(
-            "SELECT 1 FROM seats s JOIN bookings b ON b.id = s.booking_id "
-            "WHERE s.id = ANY(%s) AND (b.status = 'paid' "
-            "OR (b.status = 'pending' AND b.expires_at > clock_timestamp()))",
-            (seat_ids,),
-        ).fetchone()
-        if taken:
+        if seats_taken(conn, seat_ids):
             raise HTTPException(409, "Seat already taken")
 
         owned = conn.execute(
