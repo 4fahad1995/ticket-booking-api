@@ -16,14 +16,6 @@ def pay(
 ):
     try:
         with get_connection() as conn:
-            booking = conn.execute(
-                "SELECT event_id FROM bookings WHERE id = %s AND user_id = %s",
-                (booking_id, user_id),
-            ).fetchone()
-            if booking:
-                conn.execute(
-                    "SELECT pg_advisory_xact_lock(%s, %s)", (user_id, booking[0])
-                )
             # lock the seats first, so a new hold cannot take them mid payment
             conn.execute(
                 "SELECT id FROM seats WHERE booking_id = %s ORDER BY id FOR UPDATE",
