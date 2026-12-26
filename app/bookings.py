@@ -33,8 +33,8 @@ def pay(
                 "SELECT b.status, b.payment_key, b.expires_at > clock_timestamp(), "
                 "e.starts_at > clock_timestamp() "
                 "FROM bookings b JOIN events e ON e.id = b.event_id "
-                "WHERE b.id = %s AND b.user_id = %s FOR UPDATE OF b",
-                (booking_id, user_id),
+                "WHERE b.id = %s FOR UPDATE OF b",
+                (booking_id,),
             ).fetchone()
             if not row:
                 raise HTTPException(404, "Booking not found")
