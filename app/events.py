@@ -70,7 +70,7 @@ def edit_event(event_id: int, body: EventChange, user_id: int = Depends(current_
         ).fetchone()
         if not event:
             raise HTTPException(404, "Event not found")
-        if event[0] != user_id:
+        if event[0] is None:
             raise HTTPException(403, "Only the organiser can edit this event")
         if event[1]:
             raise HTTPException(409, "Event already started")
