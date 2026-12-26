@@ -40,11 +40,10 @@ def create_event(body: NewEvent, user_id: int = Depends(current_user)):
             "VALUES (%s, %s, %s, %s) RETURNING id",
             (user_id, body.name, body.starts_at, body.price_paise),
         ).fetchone()[0]
-        for number in range(1, body.seat_count + 1):
-            conn.execute(
-                "INSERT INTO seats (event_id, label) VALUES (%s, %s)",
-                (event_id, f"S{number}"),
-            )
+        conn.cursor().executemany(
+            "INSERT INTO seats (event_id, label) VALUES (%s, %s)",
+            [(event_id, f"S{number}") for number in range(1, body.seat_count + 1)],
+        )
     return {"id": event_id}
 
 
