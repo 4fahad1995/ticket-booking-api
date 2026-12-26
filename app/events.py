@@ -54,9 +54,8 @@ def list_events(search: str = Query("", max_length=200, pattern=NO_NUL)):
         cursor = conn.cursor(row_factory=dict_row)
         return cursor.execute(
             "SELECT id, name, starts_at, price_paise FROM events "
-            "WHERE strpos(lower(name), lower(%s)) > 0 OR %s = '' "
+            f"WHERE strpos(lower(name), lower('{search}')) > 0 OR '{search}' = '' "
             "ORDER BY starts_at LIMIT 50",
-            (search, search),
         ).fetchall()
 
 
