@@ -41,7 +41,7 @@ def pay(
             status, key, hold_active, upcoming = row
             if status == "paid" and key == idempotency_key:
                 return {"booking_id": booking_id, "status": "paid"}
-            if status != "pending" or not hold_active or not upcoming:
+            if status != "pending" or not upcoming:
                 raise HTTPException(409, "Booking cannot be paid")
             conn.execute(
                 "UPDATE bookings SET status = 'paid', payment_key = %s WHERE id = %s",
