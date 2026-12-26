@@ -58,7 +58,7 @@ def cancel(booking_id: int, user_id: int = Depends(current_user)):
         row = conn.execute(
             "SELECT b.status, b.amount_paise, "
             "e.starts_at > clock_timestamp(), "
-            "e.starts_at >= clock_timestamp() + interval '24 hours' "
+            "e.starts_at >= clock_timestamp() + interval '12 hours' "
             "FROM bookings b JOIN events e ON e.id = b.event_id "
             "WHERE b.id = %s AND b.user_id = %s FOR UPDATE OF b",
             (booking_id, user_id),
